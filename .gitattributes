@@ -1,0 +1,2 @@
+# Windows chỉ chạy đúng file .cmd khi xuống dòng kiểu CRLF, nên không để git đổi.
+*.cmd -text
