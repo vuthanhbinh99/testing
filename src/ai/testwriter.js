@@ -30,7 +30,7 @@ export async function checkNewFile(root, { path: file, content }) {
       return `file E2E viết sai: ${error.message}`;
     }
   } else if (FORBIDDEN_FOLDER.test(file) || !CODE_TEST.test(file)) {
-    return 'không phải file test theo quy ước đặt tên, ví dụ ten.test.js hoặc tests/Unit/TenTest.php';
+    return 'không phải file test theo quy ước đặt tên, ví dụ cart.test.js hoặc tests/Unit/CartTest.php';
   }
 
   const target = path.join(root, file);

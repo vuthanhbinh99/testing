@@ -20,7 +20,7 @@ export async function launchBrowser(show) {
 
 export function resolveUrl(target, base) {
   if (/^https?:\/\//i.test(target)) return target;
-  if (!base) throw new Error(`Chưa biết địa chỉ trang web cho "${target}". Hãy ghi "url" trong kiemthu/cau-hinh.yaml.`);
+  if (!base) throw new Error(`Chưa biết địa chỉ trang web cho "${target}". Hãy ghi "url" trong testkit/config.yaml.`);
   return `${base.replace(/\/+$/, '')}/${target.replace(/^\/+/, '')}`;
 }
 

@@ -16,20 +16,20 @@ node -e "process.exit(parseInt(process.versions.node) >= 22 ? 0 : 1)"
 if errorlevel 1 goto askInstall
 
 rem So danh sách thư viện với lần cài trước, để tải bản mới của tool về thì tự cài lại.
-fc /b "%TOOL%package-lock.json" "%TOOL%node_modules\.da-cai" >nul 2>nul
+fc /b "%TOOL%package-lock.json" "%TOOL%node_modules\.installed" >nul 2>nul
 if not errorlevel 1 goto run
 echo Đang cài các thư viện cần dùng, mất khoảng một phút. Việc này chỉ làm một lần.
 echo.
 pushd "%TOOL%"
 call npm ci --no-audit --no-fund --loglevel=error
 if errorlevel 1 goto installFailed
-copy /y package-lock.json node_modules\.da-cai >nul
+copy /y package-lock.json node_modules\.installed >nul
 popd
 cls
 
 :run
 if "%~1"=="" cd /d "%TOOL%"
-node "%TOOL%kiemthu.js" %*
+node "%TOOL%testkit.js" %*
 if errorlevel 1 pause
 exit /b
 

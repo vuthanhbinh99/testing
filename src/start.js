@@ -7,11 +7,11 @@ import path from 'node:path';
 import { initProject } from './config.js';
 import { slug, toolHome } from './text.js';
 
-const lastFile = () => path.join(toolHome(), 'du-an-gan-nhat.txt');
+const lastFile = () => path.join(toolHome(), 'last-project.txt');
 const isFolder = async (folder) => (await stat(folder).catch(() => null))?.isDirectory() ?? false;
 
 // Trả về thư mục dự án, hoặc null nếu người dùng thoát.
-export async function chooseProject({ ask, log, sites = path.join(homedir(), 'KiemThu') }) {
+export async function chooseProject({ ask, log, sites = path.join(homedir(), 'Testkit') }) {
   const saved = (await readFile(lastFile(), 'utf8').catch(() => '')).trim();
   const last = saved && (await isFolder(saved)) ? saved : null;
   log('Bạn muốn kiểm tra gì?');
@@ -29,7 +29,7 @@ export async function chooseProject({ ask, log, sites = path.join(homedir(), 'Ki
       await writeFile(lastFile(), folder, 'utf8');
       return folder;
     }
-    log(text ? `Không thấy thư mục "${text}". Địa chỉ trang web thì cần có dạng https://ten-trang.com` : 'Bạn chưa nhập gì.');
+    log(text ? `Không thấy thư mục "${text}". Địa chỉ trang web thì cần có dạng https://example.com` : 'Bạn chưa nhập gì.');
   }
 }
 

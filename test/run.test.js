@@ -12,10 +12,10 @@ const FAIL_XML = '<testsuite><testcase name="a"><failure>sai</failure></testcase
 
 // Giả lập một công cụ test: ghi file XML rồi thoát với mã cho trước.
 const fakeTool = (xml, code) => `require('fs').writeFileSync('kq.xml', ${JSON.stringify(xml)}); console.log('dòng log'); process.exitCode = ${code};`;
-const config = (command = 'node tool.cjs') => `công cụ khác:\n  - tên: Giả\n    lệnh: ${command}\n    kết quả: kq.xml\n`;
+const config = (command = 'node tool.cjs') => `tools:\n  - name: Giả\n    command: ${command}\n    results: kq.xml\n`;
 
 async function runWith(t, files, options) {
-  const root = await tempProject(t, { 'kiemthu/cau-hinh.yaml': config(), ...files });
+  const root = await tempProject(t, { 'testkit/config.yaml': config(), ...files });
   return runProject(await scanProject(root), options);
 }
 
@@ -38,7 +38,7 @@ test('mọi test đạt nhưng mã thoát khác 0 thì vẫn báo lỗi', async 
 });
 
 test('kết quả cũ còn sót lại không được tính', async (t) => {
-  const root = await tempProject(t, { 'kiemthu/cau-hinh.yaml': config(), 'tool.cjs': '', 'kq.xml': PASS_XML });
+  const root = await tempProject(t, { 'testkit/config.yaml': config(), 'tool.cjs': '', 'kq.xml': PASS_XML });
   const old = new Date(Date.now() - 60_000);
   await utimes(path.join(root, 'kq.xml'), old, old);
   const run = await runProject(await scanProject(root));
@@ -47,7 +47,7 @@ test('kết quả cũ còn sót lại không được tính', async (t) => {
 });
 
 test('lệnh không tồn tại hoặc không có test nào thì báo lỗi', async (t) => {
-  const missing = await runWith(t, { 'kiemthu/cau-hinh.yaml': config('lenh-khong-ton-tai') });
+  const missing = await runWith(t, { 'testkit/config.yaml': config('lenh-khong-ton-tai') });
   assert.equal(missing.problems.length, 1);
   const empty = await runWith(t, { 'tool.cjs': fakeTool('<testsuite/>', 0) });
   assert.match(empty.problems[0].message, /Không có test nào được chạy/);
@@ -94,7 +94,7 @@ test('công cụ chưa cài thì /run phải báo lỗi', async (t) => {
 });
 
 test('khởi tạo không ghi đè file có sẵn, file tạo ra đọc được', async (t) => {
-  const root = await tempProject(t, { 'kiemthu/cau-hinh.yaml': 'url: http://cu.test' });
+  const root = await tempProject(t, { 'testkit/config.yaml': 'url: http://cu.test' });
   assert.equal((await initProject(root, 'http://moi.test')).length, 1);
   assert.equal((await loadConfig(root)).url, 'http://cu.test');
   const fresh = await tempProject(t, {});
@@ -102,23 +102,29 @@ test('khởi tạo không ghi đè file có sẵn, file tạo ra đọc được
   assert.deepEqual(await loadConfig(fresh), { url: 'http://moi.test', tools: [], ui: DEFAULT_UI, design: DEFAULT_DESIGN });
 });
 
+test('dự án còn thư mục của bản cũ thì nhắc, không lặng lẽ bỏ qua', async (t) => {
+  const old = { 'kiemthu/cau-hinh.yaml': 'url: http://cu.test' };
+  assert.match((await scanProject(await tempProject(t, old))).warnings.join(), /Thư mục kiemthu là của bản cũ/);
+  assert.deepEqual((await scanProject(await tempProject(t, { ...old, 'testkit/config.yaml': '' }))).warnings, []);
+});
+
 test('cấu hình sai thì chỉ rõ sai ở đâu', async (t) => {
   const cases = [
     ['url: localhost:3000', /"url" phải bắt đầu/],
     ['địa chỉ: http://a', /không hiểu mục/],
-    ['công cụ khác:\n  - tên: A', /mục 1: thiếu "lệnh"/],
+    ['tools:\n  - name: A', /mục 1: thiếu "command"/],
   ];
   for (const [text, expected] of cases) {
-    const root = await tempProject(t, { 'kiemthu/cau-hinh.yaml': text });
+    const root = await tempProject(t, { 'testkit/config.yaml': text });
     await assert.rejects(loadConfig(root), expected);
   }
 });
 
 test('mỗi lần chạy có thư mục báo cáo riêng và git bỏ qua', async (t) => {
-  const root = await tempProject(t, { 'kiemthu/cau-hinh.yaml': config(), 'tool.cjs': fakeTool(PASS_XML, 0) });
+  const root = await tempProject(t, { 'testkit/config.yaml': config(), 'tool.cjs': fakeTool(PASS_XML, 0) });
   const project = await scanProject(root);
   await Promise.all([runProject(project), runProject(project)]);
-  const reports = path.join(root, 'kiemthu', 'bao-cao');
+  const reports = path.join(root, 'testkit', 'reports');
   assert.equal((await readdir(reports)).filter((name) => name !== '.gitignore').length, 2);
   assert.equal(await readFile(path.join(reports, '.gitignore'), 'utf8'), '*\n');
 });

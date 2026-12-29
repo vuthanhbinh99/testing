@@ -10,12 +10,12 @@ import { fileURLToPath } from 'node:url';
 import { fakeEnv, reply, startFakeAi } from './fake-ai.js';
 import { tempProject } from './helpers.js';
 
-const TOOL = fileURLToPath(new URL('../kiemthu.js', import.meta.url));
+const TOOL = fileURLToPath(new URL('../testkit.js', import.meta.url));
 
 // Công cụ test giả: báo đạt nếu file test mới đã được tạo.
 const PROJECT = {
   'src/tong.js': 'export const tong = (a, b) => a + b;',
-  'kiemthu/cau-hinh.yaml': 'công cụ khác:\n  - tên: Giả\n    lệnh: node tool.cjs\n    kết quả: kq.xml\n    loại: unit\n',
+  'testkit/config.yaml': 'tools:\n  - name: Giả\n    command: node tool.cjs\n    results: kq.xml\n    type: unit\n',
   'tool.cjs': "require('fs').writeFileSync('kq.xml', '<testsuite><testcase name=\"a\"/></testsuite>')",
 };
 const PROPOSE = reply({ action: 'propose', message: 'Có 2 test nên viết.', proposals: [{ title: 'Cộng hai số', level: 'unit', covers: 'src/tong.js' }, { title: 'Cộng số âm', level: 'unit', covers: 'src/tong.js' }] });
@@ -29,7 +29,7 @@ async function open(t, replies, { approved = true, files = {}, flags = [] } = {}
   const ai = await startFakeAi(t, replies);
   const root = await tempProject(t, { ...PROJECT, ...files });
   const home = await tempProject(t, { 'ai.json': { provider: 'claude', model: 'model-x', approvedHost: approved ? ai.host : 'api.anthropic.com' } });
-  const child = spawn(process.execPath, [...flags, TOOL, root], { env: { ...process.env, ...fakeEnv(ai.url), KIEMTHU_HOME: home, NO_COLOR: '1', FORCE_COLOR: undefined } });
+  const child = spawn(process.execPath, [...flags, TOOL, root], { env: { ...process.env, ...fakeEnv(ai.url), TESTKIT_HOME: home, NO_COLOR: '1', FORCE_COLOR: undefined } });
   t.after(() => child.kill());
   const opened = { ai, root, home, child, output: '', closed: new Promise((resolve) => child.on('close', resolve)) };
   for (const stream of [child.stdout, child.stderr]) stream.setEncoding('utf8').on('data', (chunk) => (opened.output += chunk));
@@ -128,15 +128,15 @@ describe('trò chuyện', { concurrency: 3, timeout: 120_000 }, () => {
 
   test('Ctrl+C: dừng khi chờ AI, bỏ câu hỏi, rồi thoát ở dòng lệnh', async (t) => {
     const opened = await open(t, [{ hang: true }, PROPOSE], { flags: ['--import', AS_TERMINAL] });
-    await type(opened, [['kiemthu> ', 'viết test\r']]);
+    await type(opened, [['testkit> ', 'viết test\r']]);
     await until(() => opened.ai.requests.length === 1, () => 'AI không nhận được yêu cầu');
     await type(opened, [
       ['AI đang xử lý', '\x03'],
       ['Đã dừng.', ''],
-      ['kiemthu> ', 'viết test\r'],
+      ['testkit> ', 'viết test\r'],
       ['Viết test nào?', '1\x03'],
       ['Đã bỏ qua', ''],
-      ['kiemthu> ', '\x03'],
+      ['testkit> ', '\x03'],
     ]);
     await opened.closed;
     assert.equal(opened.ai.requests.length, 2);
@@ -147,13 +147,13 @@ describe('trò chuyện', { concurrency: 3, timeout: 120_000 }, () => {
     const file = { path: 'test/a.test.js', content: '// x' };
     const opened = await open(t, [{ ...PROPOSE, delay: 600 }, { ...write(file), delay: 600 }], { flags: ['--import', AS_TERMINAL] });
     await type(opened, [
-      ['kiemthu> ', 'viết test\r'],
+      ['testkit> ', 'viết test\r'],
       ['AI đang xử lý', 'c\r'],
       ['Viết test nào?', '1\r'],
       ['AI đang xử lý', 'c\r'],
       ['Lưu các file này?', 'k\r'],
       ['Đã bỏ, không lưu file nào', ''],
-      ['kiemthu> ', '\x03'],
+      ['testkit> ', '\x03'],
     ]);
     await opened.closed;
     assert.ok(!existsSync(path.join(opened.root, file.path)));

@@ -21,10 +21,10 @@ export async function runDesign({ designs, tolerance, ignore }, { browser, root,
   let number = 0;
   const jobs = designs.map((design) => ({ ...design, number: (number += 1) }));
   return runParallel(jobs, signal, async ({ page: title, image, width, number: id }) => {
-    const options = { title, file: toPosix(path.relative(root, image)), image, width, tolerance, ignore, reportDir, key: `trang-${id}` };
+    const options = { title, file: toPosix(path.relative(root, image)), image, width, tolerance, ignore, reportDir, key: `page-${id}` };
     const loaded = await openDesign(browser, options);
     if (loaded.failed) return loaded.failed;
-    return visitPage(browser, { address: resolveUrl(title, url), viewport: designViewport(loaded.design), step: 'so với thiết kế' }, {
+    return visitPage(browser, { address: resolveUrl(title, url), viewport: designViewport(loaded.design), step: 'checkDesign' }, {
       check: (page, { extra }) => compareOpenPage(page, loaded.design, { ...options, extra }),
       failed: (reason) => notCompared(options, reason),
     });
@@ -65,10 +65,10 @@ async function compareOpenPage(page, design, { title, file, image, tolerance, ig
   try {
     await settle(page);
     const found = await page.evaluate(inspectPage, { ignore, partsOnly: true });
-    if (found.badSelector) throw new Error(`Mục "bỏ qua" có bộ chọn CSS sai: "${found.badSelector}".`);
+    if (found.badSelector) throw new Error(`Mục "ignore" có bộ chọn CSS sai: "${found.badSelector}".`);
     const screenshot = await takeScreenshot(page);
-    const pageFile = `thiet-ke-${key}-trang.png`;
-    const designFile = `thiet-ke-${key}-mau.png`;
+    const pageFile = `design-${key}-actual.png`;
+    const designFile = `design-${key}-expected.png`;
     await Promise.all([writeFile(path.join(reportDir, pageFile), screenshot), writeFile(path.join(reportDir, designFile), design.png)]);
 
     const issues = compareDesign({ page: pixelsOf(screenshot), design: pixelsOf(design.png), ...found, tolerance, lossy: design.lossy });

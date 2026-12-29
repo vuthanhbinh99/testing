@@ -11,7 +11,7 @@ export async function runUi({ pages, screens, ignore }, { browser, root, url, re
   const jobs = pages.flatMap((title) => screens.map((width) => ({ title, width })));
   return runParallel(jobs, signal, ({ title, width }) => {
     const address = resolveUrl(title, url);
-    const step = 'kiểm tra giao diện';
+    const step = 'checkUi';
     return visitPage(browser, { address, viewport: viewportOf(width), step }, {
       check: (page, { network, extra }) => checkScreen(page, { title, file: address, width, ignore, network, root, reportDir, extra }),
       failed: (reason) => notChecked({ title: `${title} (${width}px)`, file: address, reason }),

@@ -28,11 +28,11 @@ export async function startSite(pages) {
   return { url, close };
 }
 
-export const configOf = (url, pages, more = '') => `url: ${url}\ngiao diện:\n  trang: [${pages.join(', ')}]\n${more}`;
+export const configOf = (url, pages, more = '') => `url: ${url}\nui:\n  pages: [${pages.join(', ')}]\n${more}`;
 
 export const check = async (root) => runShared(await scanProject(root), { level: 'ui' });
 
 export async function checkPages(t, url, pages, more) {
-  const root = await tempProject(t, { 'kiemthu/cau-hinh.yaml': configOf(url, pages, more) });
+  const root = await tempProject(t, { 'testkit/config.yaml': configOf(url, pages, more) });
   return { root, run: await check(root) };
 }

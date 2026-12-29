@@ -5,7 +5,7 @@ import { launchBrowser } from '../src/browser.js';
 
 // Tạo một dự án tạm từ danh sách { 'đường/dẫn': 'nội dung' }, tự xóa khi test xong.
 export async function tempProject(t, files) {
-  const root = await mkdtemp(path.join(tmpdir(), 'kiemthu-test-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'testkit-test-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   for (const [name, content] of Object.entries(files)) {
     const file = path.join(root, name);

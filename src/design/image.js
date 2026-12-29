@@ -29,7 +29,7 @@ export async function loadDesign(browser, file, width) {
     if (read.error) throw new Error(`không đọc được ảnh thiết kế ${file}`);
     const likely = !width && scale === 1 ? LIKELY_SCALED[read.sourceWidth] : null;
     const hint = likely
-      ? `Tool hiểu ảnh thiết kế là màn hình rộng ${read.width}px. Nếu đây là ảnh ${likely}x của màn hình ${Math.round(read.width / likely)}px, hãy đổi tên ảnh cho có đuôi "@${likely}x", ví dụ trang-chu@${likely}x.png.`
+      ? `Tool hiểu ảnh thiết kế là màn hình rộng ${read.width}px. Nếu đây là ảnh ${likely}x của màn hình ${Math.round(read.width / likely)}px, hãy đổi tên ảnh cho có đuôi "@${likely}x", ví dụ home@${likely}x.png.`
       : null;
     return { width: read.width, height: read.height, png: Buffer.from(read.png, 'base64'), lossy: type !== 'image/png', hint };
   } finally {

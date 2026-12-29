@@ -149,7 +149,7 @@ export async function inspectPage({ ignore, checkViewportTag = false, partsOnly 
     if (isStillBroken(img)) broken.push(img);
   }
   const brokenImages = broken.map((img) => img.currentSrc || img.src);
-  for (const img of broken) report('anh-hong', 'error', img, `Ảnh không hiện được: ${nameOf(img)}.`);
+  for (const img of broken) report('broken-image', 'error', img, `Ảnh không hiện được: ${nameOf(img)}.`);
 
   // ----- Đo chữ, nút và ô nhập -----
 
@@ -239,7 +239,7 @@ export async function inspectPage({ ignore, checkViewportTag = false, partsOnly 
   // ----- Quy tắc: trang trắng, thiếu thẻ viewport -----
 
   if (!shown.length && !elements.some((el) => isPicture(el) && isShown(el) && rectOf(el).width > 1)) {
-    issues.push({ rule: 'trang', severity: 'error', message: 'Trang trắng, không có nội dung nào.', el: body, rect: null });
+    issues.push({ rule: 'blank-page', severity: 'error', message: 'Trang trắng, không có nội dung nào.', el: body, rect: null });
   }
   if (checkViewportTag && !document.querySelector('meta[name=viewport]')) {
     issues.push({ rule: 'viewport', severity: 'error', message: 'Trang thiếu thẻ <meta name="viewport">, nên điện thoại hiển thị như màn hình máy tính thu nhỏ, chữ rất bé.', el: root, rect: null });
@@ -263,7 +263,7 @@ export async function inspectPage({ ignore, checkViewportTag = false, partsOnly 
     const target = culprits[0] ?? texts.filter((atom) => !atom.scrollable).sort((a, b) => b.visible.right - a.visible.right)[0]?.el ?? body;
     const others = culprits.length > 1 ? ` và ${culprits.length - 1} phần tử khác` : '';
     const rect = culprits[0] ? rectOf(target) : texts.find((atom) => atom.el === target)?.visible;
-    report('tran-ngang', 'error', target, `Trang tràn ngang ${px(root.scrollWidth - view.width)}, phải kéo sang phải mới xem hết. Do ${nameOf(target)}${others}.`, rect);
+    report('page-overflow', 'error', target, `Trang tràn ngang ${px(root.scrollWidth - view.width)}, phải kéo sang phải mới xem hết. Do ${nameOf(target)}${others}.`, rect);
   }
 
   for (const atom of shown) {
@@ -273,16 +273,16 @@ export async function inspectPage({ ignore, checkViewportTag = false, partsOnly 
     if (kind === 'text' && (cutX || cutY)) {
       const { box, lost } = cutX ?? cutY;
       const own = box === el || box.textContent.trim() === el.textContent.trim();
-      report('cat-chu', own ? 'error' : 'warning', el, `Chữ bị cắt mất ${px(lost)} ${cutX ? 'chiều ngang' : 'chiều cao'}: ${label(atom)}.`, visible);
+      report('clipped-text', own ? 'error' : 'warning', el, `Chữ bị cắt mất ${px(lost)} ${cutX ? 'chiều ngang' : 'chiều cao'}: ${label(atom)}.`, visible);
     }
 
     // ----- Quy tắc: bị cắt ở mép màn hình -----
     if (visible.left < -TOLERANCE && visible.right > MIN_VISIBLE) {
-      report('mep', 'error', el, `Bị cắt ${px(-visible.left)} ở mép trái màn hình: ${label(atom)}.`, visible);
+      report('off-screen', 'error', el, `Bị cắt ${px(-visible.left)} ở mép trái màn hình: ${label(atom)}.`, visible);
     } else if (!canScrollX && visible.right > view.width + TOLERANCE && visible.left < view.width - MIN_VISIBLE) {
-      report('mep', 'error', el, `Bị cắt ${px(visible.right - view.width)} ở mép phải màn hình: ${label(atom)}.`, visible);
+      report('off-screen', 'error', el, `Bị cắt ${px(visible.right - view.width)} ở mép phải màn hình: ${label(atom)}.`, visible);
     } else if (visible.top < -visible.height * LINE_CUT && visible.bottom > MIN_VISIBLE) {
-      report('mep', 'error', el, `Bị cắt ${px(-visible.top)} ở mép trên của trang: ${label(atom)}.`, visible);
+      report('off-screen', 'error', el, `Bị cắt ${px(-visible.top)} ở mép trên của trang: ${label(atom)}.`, visible);
     }
 
     // ----- Quy tắc: tràn ra ngoài khung chứa -----
@@ -293,7 +293,7 @@ export async function inspectPage({ ignore, checkViewportTag = false, partsOnly 
       const overY = Math.max(visible.bottom - box.bottom, box.top - visible.top);
       const limitY = kind === 'text' ? visible.height * LINE_CUT : 2 * TOLERANCE;
       if (overX > TOLERANCE || overY > limitY) {
-        report('tran-khung', 'error', el, `Tràn ra ngoài ${frame === el ? 'khung của nó' : nameOf(frame)} ${px(overX > TOLERANCE ? overX : overY)}: ${label(atom)}.`, visible);
+        report('frame-overflow', 'error', el, `Tràn ra ngoài ${frame === el ? 'khung của nó' : nameOf(frame)} ${px(overX > TOLERANCE ? overX : overY)}: ${label(atom)}.`, visible);
       }
     }
   }
@@ -379,12 +379,12 @@ export async function inspectPage({ ignore, checkViewportTag = false, partsOnly 
     const { position, atTop, bar } = cover;
     if (bar && !atTop) {
       // Thường là thông báo cookie mà người dùng tắt được, nên chỉ nhắc một lần cho mỗi thanh.
-      report('thanh-che', 'warning', bar, `Thanh cố định ${nameOf(bar)} che mất nội dung ở cuối trang, ví dụ ${label(atom)}.`, atom.visible);
+      report('covered-by-bar', 'warning', bar, `Thanh cố định ${nameOf(bar)} che mất nội dung ở cuối trang, ví dụ ${label(atom)}.`, atom.visible);
       return;
     }
     const severity = position === 'absolute' && atom.kind === 'text' ? 'warning' : 'error';
     const effect = atom.kind === 'control' ? ', không bấm được' : '';
-    report('bi-che', severity, atom.el, `Bị ${nameOf(hit)} che mất${effect}: ${label(atom)}.`, atom.visible);
+    report('covered', severity, atom.el, `Bị ${nameOf(hit)} che mất${effect}: ${label(atom)}.`, atom.visible);
   }
 
   // Nội dung trong khung cuộn được hoặc băng chuyền thì người dùng kéo ra khỏi chỗ bị che được.
@@ -421,7 +421,7 @@ export async function inspectPage({ ignore, checkViewportTag = false, partsOnly 
       const lowerEl = at(a.el) === lower ? a.el : b.el;
       const hidden = stack.slice(0, Math.max(lower, 0)).some((node) => isOpaque(node) && !contains(node, lowerEl));
       if (hidden || stack.some((node) => node.matches(LAYERS) && contains(node, a.el) !== contains(node, b.el))) return;
-      report('de-chu', 'error', b.el, `Hai đoạn chữ đè lên nhau: ${nameOf(a.el, true)} và ${nameOf(b.el, true)}.`, shared);
+      report('overlapping-text', 'error', b.el, `Hai đoạn chữ đè lên nhau: ${nameOf(a.el, true)} và ${nameOf(b.el, true)}.`, shared);
     });
 
     visitByScroll(texts.map(probe), (item, stacks) => {
@@ -452,7 +452,7 @@ export async function inspectPage({ ignore, checkViewportTag = false, partsOnly 
       }
       const background = layers.reduceRight((under, top) => blend(top, under));
       const ink = blend(colorOf(style.webkitTextFillColor || style.color), background);
-      if (contrast(ink, background) < MIN_CONTRAST) report('trung-mau', 'error', el, `Chữ gần như trùng màu nền, không đọc được: ${label(item.atom)}.`, item.atom.visible);
+      if (contrast(ink, background) < MIN_CONTRAST) report('low-contrast', 'error', el, `Chữ gần như trùng màu nền, không đọc được: ${label(item.atom)}.`, item.atom.visible);
       return undefined;
     });
   } finally {

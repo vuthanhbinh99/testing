@@ -39,19 +39,19 @@ after(() => {
 
 async function run(t, yaml, base = url) {
   const root = await tempProject(t, { 'a.yaml': yaml });
-  const reportDir = path.join(root, 'bao-cao');
+  const reportDir = path.join(root, 'reports');
   await mkdir(reportDir);
   const [result] = await runE2e([path.join(root, 'a.yaml')], { browser: await shared.openBrowser(), root, url: base, reportDir, stepTimeout: 2000 });
   return { ...result, reportDir };
 }
 
-const fullTest = (pageName) => `tên: Gửi tên
-các bước:
-  - mở: ${pageName}
-  - nhập: { testId: ten, label: Tên }
-    giá trị: an
-  - bấm: { testId: gui, role: button, name: Gửi }
-  - thấy chữ: Xin chào`;
+const fullTest = (pageName) => `name: Gửi tên
+steps:
+  - open: ${pageName}
+  - fill: { testId: ten, label: Tên }
+    value: an
+  - click: { testId: gui, role: button, name: Gửi }
+  - expectText: Xin chào`;
 
 // Các test không phụ thuộc nhau nên chạy ba test một lúc.
 describe('E2E trong trình duyệt', { concurrency: 3 }, () => {
@@ -77,7 +77,7 @@ describe('E2E trong trình duyệt', { concurrency: 3 }, () => {
   });
 
   test('có hai nút trùng tên thì không đoán bừa', async (t) => {
-    const result = await run(t, 'các bước:\n  - mở: /trung-ten\n  - bấm: Gửi\n  - thấy chữ: Hủy');
+    const result = await run(t, 'steps:\n  - open: /trung-ten\n  - click: Gửi\n  - expectText: Hủy');
     assert.equal(result.status, 'fail');
     assert.match(result.error, /2 phần tử, không rõ chọn cái nào/);
     assert.match(result.error, /Đang có trên trang: "Gửi", "Hủy"/);
@@ -85,25 +85,25 @@ describe('E2E trong trình duyệt', { concurrency: 3 }, () => {
   });
 
   test('phần tử hiện chậm thì chờ, không vội dùng cách dự phòng', async (t) => {
-    const result = await run(t, 'các bước:\n  - mở: /tai-cham\n  - bấm: { testId: gui, text: Gửi }');
+    const result = await run(t, 'steps:\n  - open: /tai-cham\n  - click: { testId: gui, text: Gửi }');
     assert.equal(result.status, 'pass', result.error);
     assert.deepEqual(result.warnings, []);
   });
 
   test('trang chưa chạy hoặc trả về 404', async (t) => {
-    const off = await run(t, 'các bước:\n  - mở: /', 'http://127.0.0.1:9');
+    const off = await run(t, 'steps:\n  - open: /', 'http://127.0.0.1:9');
     assert.equal(off.status, 'fail');
-    const missing = await run(t, 'các bước:\n  - mở: /khong-co');
+    const missing = await run(t, 'steps:\n  - open: /khong-co');
     assert.match(missing.warnings[0], /HTTP 404/);
   });
 
   test('mật khẩu lấy từ biến môi trường không lọt vào kết quả', async (t) => {
-    process.env.KIEMTHU_MAT_KHAU = 'bi-mat-123';
-    t.after(() => delete process.env.KIEMTHU_MAT_KHAU);
-    const result = await run(t, 'các bước:\n  - mở: /goc\n  - nhập: Tên\n    giá trị: ${KIEMTHU_MAT_KHAU}\n  - thấy chữ: ${KIEMTHU_MAT_KHAU}');
+    process.env.TESTKIT_PASSWORD = 'bi-mat-123';
+    t.after(() => delete process.env.TESTKIT_PASSWORD);
+    const result = await run(t, 'steps:\n  - open: /goc\n  - fill: Tên\n    value: ${TESTKIT_PASSWORD}\n  - expectText: ${TESTKIT_PASSWORD}');
     assert.equal(result.status, 'fail');
     assert.doesNotMatch(JSON.stringify(result), /bi-mat-123/);
-    const missing = await run(t, 'các bước:\n  - mở: /goc\n  - nhập: Tên\n    giá trị: ${KHONG_CO_BIEN_NAY}');
+    const missing = await run(t, 'steps:\n  - open: /goc\n  - fill: Tên\n    value: ${KHONG_CO_BIEN_NAY}');
     assert.match(missing.error, /Chưa đặt biến môi trường KHONG_CO_BIEN_NAY/);
   });
 });

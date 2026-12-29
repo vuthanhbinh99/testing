@@ -3,28 +3,29 @@ import { test } from 'node:test';
 import { resolveUrl } from '../src/browser.js';
 import { parseTest } from '../src/e2e/testfile.js';
 
-const step = (text) => parseTest(`các bước:\n  - ${text}`, 'x').steps[0];
+const step = (text) => parseTest(`steps:\n  - ${text}`, 'x').steps[0];
 
-test('viết có dấu hay không dấu đều được', () => {
-  assert.deepEqual(step('bấm: Đăng nhập'), step('bam: Đăng nhập'));
-  assert.equal(parseTest('ten: A\ncac buoc:\n  - mo: /', 'x').name, 'A');
-  assert.equal(step('không thấy chữ: Lỗi').action, 'expectNoText');
-  assert.equal(step('thấy chữ: 100').arg, '100');
+test('viết hoa, viết liền hay viết cách đều được', () => {
+  assert.deepEqual(step('click: Đăng nhập'), step('Click: Đăng nhập'));
+  assert.equal(parseTest('Name: A\nSteps:\n  - Open: /', 'x').name, 'A');
+  assert.deepEqual(step('expect text: Xin chào'), step('expectText: Xin chào'));
+  assert.equal(step('expectNoText: Lỗi').action, 'expectNoText');
+  assert.equal(step('expectText: 100').arg, '100');
 });
 
 test('file viết sai thì chỉ rõ sai ở đâu', () => {
   const cases = [
     ['bam nut: OK', /không có thao tác "bam nut"/],
-    ['nhập: Email', /cần có thêm "giá trị"/],
-    ['{ bấm: OK, giá trị: x }', /không dùng "giá trị"/],
-    ['{ bấm: OK, mở: / }', /mỗi bước chỉ có một thao tác/],
-    ['bấm: { id: ok }', /cách tìm "id" không hợp lệ/],
-    ['bấm: { name: OK }', /"name" phải đi kèm "role"/],
-    ['bấm:', /cần có nội dung/],
+    ['fill: Email', /cần có thêm "value"/],
+    ['{ click: OK, value: x }', /không dùng "value"/],
+    ['{ click: OK, open: / }', /mỗi bước chỉ có một thao tác/],
+    ['click: { id: ok }', /cách tìm "id" không hợp lệ/],
+    ['click: { name: OK }', /"name" phải đi kèm "role"/],
+    ['click:', /cần có nội dung/],
     ['bấm', /mỗi bước phải có dạng/],
   ];
   for (const [text, expected] of cases) assert.throws(() => step(text), expected, text);
-  assert.throws(() => parseTest('tên: A', 'x'), /Cần có "các bước"/);
+  assert.throws(() => parseTest('name: A', 'x'), /Cần có "steps"/);
   assert.throws(() => parseTest('', 'x'), /File cần có/);
 });
 

@@ -1,14 +1,14 @@
 {
-  "name": "kiemthu",
+  "name": "testkit",
   "version": "0.1.0",
   "description": "Trợ lý kiểm thử chạy trong terminal: unit, integration, E2E và báo cáo",
   "private": true,
   "type": "module",
   "bin": {
-    "kiemthu": "kiemthu.js"
+    "testkit": "testkit.js"
   },
   "scripts": {
-    "start": "node kiemthu.js",
+    "start": "node testkit.js",
     "test": "node --test --test-concurrency=4 \"test/*.test.js\""
   },
   "engines": {

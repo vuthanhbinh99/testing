@@ -17,7 +17,7 @@ const BY_KEY = {
 
 export const TARGET_KEYS = [...Object.keys(BY_KEY), 'name'];
 
-// Khi người dùng chỉ viết một chuỗi (bấm: Đăng nhập), thử các cách hợp lý với thao tác đó.
+// Khi người dùng chỉ viết một chuỗi (click: Đăng nhập), thử các cách hợp lý với thao tác đó.
 const GUESSES = {
   field: (s) => [{ label: s }, { placeholder: s }, { role: 'textbox', name: s }, { testId: s }],
   checkbox: (s) => [{ label: s }, { role: 'checkbox', name: s }, { testId: s }],

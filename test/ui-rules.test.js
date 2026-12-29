@@ -94,7 +94,7 @@ after(() => site.close());
 
 describe('quy tắc giao diện', { timeout: 100_000 }, () => {
   test('trang vỡ: mỗi kiểu vỡ đều bị bắt và mô tả đúng', async (t) => {
-    const { run } = await checkPages(t, site.url, Object.keys(BROKEN).map((name) => `/${name}`), '  màn hình: [375, 1280]\n');
+    const { run } = await checkPages(t, site.url, Object.keys(BROKEN).map((name) => `/${name}`), '  screens: [375, 1280]\n');
     assert.deepEqual(run.problems, []);
     for (const [name, [, , expected, onlyWidth]] of Object.entries(BROKEN)) {
       const results = run.results.filter((r) => r.name.startsWith(`/${name} `) && (!onlyWidth || r.screen.width === onlyWidth));
@@ -116,14 +116,14 @@ describe('quy tắc giao diện', { timeout: 100_000 }, () => {
   });
 
   test('thanh cố định ở dưới che cuối trang thì chỉ cảnh báo một lần', async (t) => {
-    const { run } = await checkPages(t, site.url, ['/thanh-duoi'], '  màn hình: [375]\n');
+    const { run } = await checkPages(t, site.url, ['/thanh-duoi'], '  screens: [375]\n');
     assert.equal(run.results[0].status, 'pass', run.results[0].error);
     assert.equal(run.results[0].warnings.length, 1);
     assert.match(run.results[0].warnings[0], /Thanh cố định khối "Dùng cookie Đồng ý" \(div\.cookie\) che mất nội dung ở cuối trang/);
   });
 
   test('chữ bị ẩn bên trong web component thì không báo oan', async (t) => {
-    const { run } = await checkPages(t, site.url, ['/web-component'], '  màn hình: [1280]\n');
+    const { run } = await checkPages(t, site.url, ['/web-component'], '  screens: [1280]\n');
     assert.equal(run.results[0].status, 'pass', run.results[0].error);
     assert.deepEqual(run.results[0].warnings, []);
   });

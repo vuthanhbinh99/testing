@@ -46,9 +46,9 @@ after(() => site.close());
 describe('so với bản thiết kế', { timeout: 100_000 }, () => {
   test('mỗi kiểu lệch được báo đúng, trang đúng thì không báo gì', async (t) => {
     const root = await tempProject(t, {
-      'kiemthu/cau-hinh.yaml': `url: ${site.url}\nthiết kế:\n  trang:\n${Object.keys(PAGES).map((page) => `    ${page}: mau@2x.png\n`).join('')}`,
+      'testkit/config.yaml': `url: ${site.url}\ndesign:\n  pages:\n${Object.keys(PAGES).map((page) => `    ${page}: mau@2x.png\n`).join('')}`,
     });
-    await drawDesign(path.join(root, 'kiemthu/thiet-ke/mau@2x.png'), PAGES['/dung']);
+    await drawDesign(path.join(root, 'testkit/designs/mau@2x.png'), PAGES['/dung']);
     const { results, problems } = await compare(root);
     assert.deepEqual(problems, []);
     const of = Object.fromEntries(results.map((result) => [result.name.split(' ')[0], result]));
@@ -75,9 +75,9 @@ describe('so với bản thiết kế', { timeout: 100_000 }, () => {
 
   test('ảnh JPG, ảnh 3x và ảnh có ghi "màn hình" đều không bị báo oan', async (t) => {
     const root = await tempProject(t, {
-      'kiemthu/cau-hinh.yaml': `url: ${site.url}\nthiet ke:\n  trang:\n    /dung: [a.jpg, "dien-thoai@3x.png", { ảnh: b.png, màn hình: 1024 }]\n    /mau-chu: a.jpg\n`,
+      'testkit/config.yaml': `url: ${site.url}\ndesign:\n  pages:\n    /dung: [a.jpg, "dien-thoai@3x.png", { image: b.png, screen: 1024 }]\n    /mau-chu: a.jpg\n`,
     });
-    const dir = path.join(root, 'kiemthu/thiet-ke');
+    const dir = path.join(root, 'testkit/designs');
     await Promise.all([
       drawDesign(path.join(dir, 'a.jpg'), PAGES['/dung'], { scale: 1 }),
       drawDesign(path.join(dir, 'dien-thoai@3x.png'), PAGES['/dung'], { width: 390, scale: 3 }),

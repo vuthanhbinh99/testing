@@ -4,9 +4,9 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 
 // Nơi lưu lựa chọn của người dùng trên máy này.
-export const toolHome = () => process.env.KIEMTHU_HOME || path.join(homedir(), '.kiemthu');
+export const toolHome = () => process.env.TESTKIT_HOME || path.join(homedir(), '.testkit');
 
-// "Các bước", "cac buoc", "cac_buoc" đều thành "cacbuoc", để người dùng gõ có dấu hay không dấu đều được.
+// "Giao diện" và "giao dien" đều thành "giaodien", "expectText" và "expect text" đều thành "expecttext", để người dùng gõ kiểu nào cũng được.
 export function slug(text) {
   return String(text)
     .normalize('NFD')

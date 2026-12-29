@@ -9,14 +9,14 @@ import { reportsDir, TOOL_DIR, UserError } from '../config.js';
 import { slug } from '../text.js';
 
 const MIN_CHANGED_PIXELS = 100; // Cùng một máy thì hai ảnh gần như giống hệt, nên chỉ cần bỏ qua sai lệch rất nhỏ.
-const MANIFEST = 'giao-dien.json';
+const MANIFEST = 'ui.json';
 
-export const baselineDir = (root) => path.join(root, TOOL_DIR, 'anh-chuan');
+export const baselineDir = (root) => path.join(root, TOOL_DIR, 'baselines');
 
 // Tên file ảnh: phần đầu để người đọc nhận ra trang, mã băm để hai trang có tên gần giống không trùng nhau.
 export function screenKey({ title, source, width }) {
   const hash = createHash('sha256').update(`${source}|${title}`).digest('hex').slice(0, 8);
-  return `${slug(title).slice(0, 40) || 'trang'}-${hash}-${width}`;
+  return `${slug(title).slice(0, 40) || 'page'}-${hash}-${width}`;
 }
 
 export async function compareWithBaseline(root, key, buffer, ignoredAreas) {

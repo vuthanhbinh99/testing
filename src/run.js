@@ -48,7 +48,7 @@ export async function runProject(project, { level = null, show = false, signal, 
   if (!jobs.length) return run;
 
   run.reportDir = await createReportDir(project.root, startedAt);
-  const tempDir = await mkdtemp(path.join(tmpdir(), 'kiemthu-'));
+  const tempDir = await mkdtemp(path.join(tmpdir(), 'testkit-'));
   // Test E2E, kiểm tra giao diện và so với thiết kế dùng chung một trình duyệt, chỉ mở khi cần vì mở và đóng mất vài giây.
   let browser = null;
   const getBrowser = async () => (browser ??= await openBrowser(show));
@@ -60,7 +60,7 @@ export async function runProject(project, { level = null, show = false, signal, 
       const jobStart = Date.now();
       let outcome;
       try {
-        outcome = await job.run({ project, level, getBrowser, signal, reportDir: run.reportDir, outFile: path.join(tempDir, `ket-qua-${index}`) });
+        outcome = await job.run({ project, level, getBrowser, signal, reportDir: run.reportDir, outFile: path.join(tempDir, `results-${index}`) });
       } catch (error) {
         outcome = { results: [], problem: error.message };
       }

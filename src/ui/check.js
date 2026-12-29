@@ -56,10 +56,10 @@ export async function checkScreen(page, { title, file, source = '', width, ignor
   try {
     await settle(page);
     const found = await page.evaluate(inspectPage, { ignore, checkViewportTag: width < PHONE_MAX });
-    if (found.badSelector) throw new Error(`Mục "bỏ qua" có bộ chọn CSS sai: "${found.badSelector}".`);
+    if (found.badSelector) throw new Error(`Mục "ignore" có bộ chọn CSS sai: "${found.badSelector}".`);
     const key = screenKey({ title, source, width });
     const image = await takeScreenshot(page);
-    const imageFile = `giao-dien-${key}.png`;
+    const imageFile = `ui-${key}.png`;
     await writeFile(path.join(reportDir, imageFile), image);
     result.screen = { key, title, width, image: imageFile };
 
@@ -72,9 +72,9 @@ export async function checkScreen(page, { title, file, source = '', width, ignor
       const { percent, taller, approved, diff } = comparison;
       const size = taller ? `, trang ${taller > 0 ? 'dài' : 'ngắn'} hơn ${Math.abs(taller)}px` : '';
       issues.push({ severity: 'error', message: `Khác với ảnh đã duyệt ${percent < 0.1 ? 'dưới 0,1' : percent.toFixed(1).replace('.', ',')}%${size}. Nếu thay đổi này là đúng, gõ /approve.` });
-      for (const [suffix, data, caption] of [['khac', diff, 'Chỗ khác nhau (màu đỏ)'], ['da-duyet', approved, 'Ảnh đã duyệt']]) {
-        await writeFile(path.join(reportDir, `giao-dien-${key}-${suffix}.png`), data);
-        images.push({ file: `giao-dien-${key}-${suffix}.png`, caption });
+      for (const [suffix, data, caption] of [['diff', diff, 'Chỗ khác nhau (màu đỏ)'], ['approved', approved, 'Ảnh đã duyệt']]) {
+        await writeFile(path.join(reportDir, `ui-${key}-${suffix}.png`), data);
+        images.push({ file: `ui-${key}-${suffix}.png`, caption });
       }
     }
 

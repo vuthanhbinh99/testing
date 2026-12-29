@@ -13,8 +13,8 @@ const STEP_TIMEOUT_MS = 5000;
 const VIEWPORT = { width: 1280, height: 720 };
 export const E2E_TOOL = 'Trình duyệt';
 
-// ui: { screens, ignore }, hoặc null để bỏ qua các bước "kiểm tra giao diện".
-// design: { dir, tolerance, ignore }, hoặc null để bỏ qua các bước "so với thiết kế".
+// ui: { screens, ignore }, hoặc null để bỏ qua các bước "checkUi".
+// design: { dir, tolerance, ignore }, hoặc null để bỏ qua các bước "checkDesign".
 // only: 'ui' hoặc 'design' khi người dùng chỉ chạy loại kiểm tra đó.
 // Kết quả gồm một mục cho mỗi file, cộng các mục của từng bước kiểm tra giao diện và so với thiết kế.
 export async function runE2e(files, { browser, root, url, reportDir, signal, stepTimeout = STEP_TIMEOUT_MS, ui = null, design = null, only = null }) {
@@ -27,7 +27,7 @@ export async function runE2e(files, { browser, root, url, reportDir, signal, ste
     try {
       const test = await loadTest(file);
       result.name = test.name;
-      await runTest(browser, test, result, { url, stepTimeout, screenshot: path.join(reportDir, `loi-${index + 1}.png`), checks: screenChecks({ ui, design, root, reportDir, key: index + 1 }), screenResults });
+      await runTest(browser, test, result, { url, stepTimeout, screenshot: path.join(reportDir, `error-${index + 1}.png`), checks: screenChecks({ ui, design, root, reportDir, key: index + 1 }), screenResults });
     } catch (error) {
       result.status = 'fail';
       result.error = shortMessage(error);
@@ -154,7 +154,7 @@ async function waitUntil(page, timeout, condition) {
   }
 }
 
-// Thay ${TEN_BIEN} bằng biến môi trường để không phải ghi mật khẩu vào file test,
+// Thay ${VAR_NAME} bằng biến môi trường để không phải ghi mật khẩu vào file test,
 // và che lại giá trị đó trong thông báo lỗi.
 function createEnv() {
   const used = new Map();
@@ -176,7 +176,7 @@ function createEnv() {
 }
 
 // Dùng nội dung gốc trong file (còn nguyên ${...}) nên mật khẩu không lọt vào báo cáo.
-function labelOf({ verb, arg, value }) {
+function labelOf({ action, arg, value }) {
   const target = typeof arg === 'string' ? `"${arg}"` : describe(arg);
-  return value === undefined ? `${verb} ${target}` : `${verb} ${target} = "${value}"`;
+  return value === undefined ? `${action} ${target}` : `${action} ${target} = "${value}"`;
 }

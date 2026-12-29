@@ -10,6 +10,7 @@ import { detectRunners } from './runners.js';
 import { toPosix } from './text.js';
 
 const IGNORED_DIRS = new Set(['node_modules', 'vendor', 'dist', 'build', 'coverage', 'venv', 'target', 'bin', 'obj', TOOL_DIR]);
+const OLD_TOOL_DIR = 'kiemthu'; // tên thư mục trước khi đổi sang tiếng Anh
 const MAX_ENTRIES = 100_000;
 
 const JS_TEST = /(\.(test|spec)\.[cm]?[jt]sx?$)|((^|\/)__tests__\/.*\.[cm]?[jt]sx?$)/;
@@ -55,6 +56,8 @@ export async function scanProject(folder) {
   const config = await loadConfig(root);
   const files = await listFiles(root);
   const warnings = [];
+  const exists = (name) => stat(path.join(root, name)).then(() => true, () => false);
+  if ((await exists(OLD_TOOL_DIR)) && !(await exists(TOOL_DIR))) warnings.push(`Thư mục ${OLD_TOOL_DIR} là của bản cũ nên không được dùng. Bản này dùng thư mục ${TOOL_DIR}, gõ /init <địa chỉ web> để tạo`);
 
   const runners = [];
   for (const file of files.filter((name) => /(^|\/)(package|composer)\.json$/.test(name))) {
@@ -92,7 +95,7 @@ export async function scanProject(folder) {
   if (!config.tools.length) {
     for (const [pattern, language] of OTHER_PROJECTS) {
       const sample = files.find((file) => pattern.test(file));
-      if (sample) warnings.push(`Có dự án ${language} (${sample}). Muốn chạy test, hãy khai báo lệnh ở mục "công cụ khác" trong kiemthu/cau-hinh.yaml`);
+      if (sample) warnings.push(`Có dự án ${language} (${sample}). Muốn chạy test, hãy khai báo lệnh ở mục "tools" trong testkit/config.yaml`);
     }
   }
 
@@ -101,15 +104,15 @@ export async function scanProject(folder) {
   const design = await planDesign(root, config, steps);
   if (design.unused.length) {
     const names = design.unused.slice(0, 5).join(', ');
-    warnings.push(`Có ${design.unused.length} ảnh thiết kế chưa được dùng: ${names}${design.unused.length > 5 ? '...' : ''}. Hãy ghi ảnh thuộc trang nào ở mục "thiết kế" trong kiemthu/cau-hinh.yaml`);
+    warnings.push(`Có ${design.unused.length} ảnh thiết kế chưa được dùng: ${names}${design.unused.length > 5 ? '...' : ''}. Hãy ghi ảnh thuộc trang nào ở mục "design" trong testkit/config.yaml`);
   }
   return { root, config, files, targets, e2eFiles, ui: planUi(config, steps), design, warnings };
 }
 
-// pages: các trang mở trực tiếp để kiểm tra giao diện. e2eFiles: file E2E có bước "kiểm tra giao diện".
+// pages: các trang mở trực tiếp để kiểm tra giao diện. e2eFiles: file E2E có bước "checkUi".
 function planUi({ url, ui }, steps) {
   const opened = steps.filter((step) => step.action === 'open').map((step) => step.arg);
-  // Địa chỉ chứa ${TEN_BIEN} có thể là thông tin bí mật nên không tự mở.
+  // Địa chỉ chứa ${VAR_NAME} có thể là thông tin bí mật nên không tự mở.
   const usable = opened.filter((page) => !page.includes('${') && (url || /^https?:/i.test(page)));
   const pages = ui.pages ?? (usable.length ? [...new Set(usable)] : url ? ['/'] : []);
   return { pages, screens: ui.screens, ignore: ui.ignore, e2eFiles: filesWith('checkUi', steps) };

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Mở terminal:  node kiemthu.js [thư mục dự án], hoặc bấm đúp vào start.cmd
-// Chạy trong CI: node kiemthu.js run [unit|integration|e2e|ui|design] --project <thư mục>
+// Mở terminal:  node testkit.js [thư mục dự án], hoặc bấm đúp vào start.cmd
+// Chạy trong CI: node testkit.js run [unit|integration|e2e|ui|design] --project <thư mục>
 // Mã thoát khi chạy một lệnh: 0 = đạt, 1 = có lỗi, 2 = gọi sai lệnh hoặc cấu hình sai.
 
 import path from 'node:path';
@@ -81,7 +81,7 @@ async function interactive(folder) {
   }
 
   while (folder) {
-    const line = (await ask(styleText('cyan', 'kiemthu> ')))?.trim();
+    const line = (await ask(styleText('cyan', 'testkit> ')))?.trim();
     if (line === undefined || ['exit', 'thoat'].includes(slug(line))) break;
     const [name, ...words] = line.split(/\s+/);
     if (name.startsWith('/')) await session.execute(name, words).catch(printError);

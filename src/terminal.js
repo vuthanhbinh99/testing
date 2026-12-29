@@ -133,8 +133,8 @@ export function createSession({ folder, log = console.log, ask = null }) {
 
   async function exportReports(result) {
     const summary = summarize(result);
-    const html = path.join(result.reportDir, 'bao-cao.html');
-    const excel = path.join(result.reportDir, 'bao-cao.xlsx');
+    const html = path.join(result.reportDir, 'report.html');
+    const excel = path.join(result.reportDir, 'report.xlsx');
     await writeFile(html, buildHtml(result), 'utf8');
     await writeExcel(excel, result);
     const text = `${summary.passed} đạt, ${summary.failed} lỗi, ${summary.skipped} bỏ qua, ${result.warnings.length} cảnh báo`;
@@ -149,7 +149,7 @@ export function createSession({ folder, log = console.log, ask = null }) {
     // Tên thư mục báo cáo bắt đầu bằng ngày giờ, nên cái cuối cùng theo thứ tự chữ là mới nhất.
     const dir = reportsDir(state.folder);
     const names = await readdir(dir).catch(() => []);
-    const latest = names.sort().map((name) => path.join(dir, name, 'bao-cao.html')).filter((file) => existsSync(file)).at(-1);
+    const latest = names.sort().map((name) => path.join(dir, name, 'report.html')).filter((file) => existsSync(file)).at(-1);
     if (!latest) throw new UserError('Dự án này chưa có báo cáo nào. Gõ /run trước.');
     const command = { win32: 'explorer.exe', darwin: 'open' }[process.platform] ?? 'xdg-open';
     spawn(command, [latest], { detached: true, stdio: 'ignore' })
@@ -162,7 +162,7 @@ export function createSession({ folder, log = console.log, ask = null }) {
   async function approve(words) {
     const { report, screens } = await approveLatest(state.folder, words.join(' '));
     log(green(`Đã duyệt ${screens.length} ảnh của lần chạy ${report}.`));
-    log('Từ lần chạy sau, tool báo lỗi khi giao diện khác các ảnh này. Ảnh nằm trong kiemthu/anh-chuan.');
+    log('Từ lần chạy sau, tool báo lỗi khi giao diện khác các ảnh này. Ảnh nằm trong testkit/baselines.');
     const failed = screens.filter((screen) => screen.failed).length;
     if (failed) log(yellow(`! ${failed} ảnh đang có lỗi trong báo cáo. Duyệt ảnh chỉ nhận giao diện hiện tại làm chuẩn, không tắt các lỗi khác như chữ tràn hay ảnh hỏng.`));
     return true;
