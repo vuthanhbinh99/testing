@@ -1,0 +1,13 @@
+tên: Đăng nhập đúng thì vào trang chủ
+các bước:
+  - mở: /
+  # Cách đầy đủ: ghi nhiều cách tìm, tool thử lần lượt từ trái sang phải.
+  - nhập: { testId: email, label: Email }
+    giá trị: an@example.com
+  - nhập: { testId: password, label: Mật khẩu }
+    giá trị: demo123
+  - bấm: { testId: btn-login, role: button, name: Đăng nhập }
+  - địa chỉ có: /home
+  - thấy chữ: Xin chào, An
+  # Trang này chỉ thấy được sau khi đăng nhập, nên kiểm tra giao diện ngay tại đây.
+  - kiểm tra giao diện: Trang chủ

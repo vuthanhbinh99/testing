@@ -1,0 +1,11 @@
+tên: Sai mật khẩu thì báo lỗi
+các bước:
+  - mở: /
+  # Cách ngắn: chỉ ghi chữ nhìn thấy trên màn hình.
+  - nhập: Email
+    giá trị: an@example.com
+  - nhập: Mật khẩu
+    giá trị: sai-roi
+  - bấm: Đăng nhập
+  - thấy chữ: Sai email hoặc mật khẩu
+  - không thấy chữ: Xin chào

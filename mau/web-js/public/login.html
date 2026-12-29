@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Đăng nhập</title>
+<style>
+  body { font: 16px system-ui; max-width: 360px; margin: 60px auto; }
+  label { display: block; margin-top: 12px; }
+  input { width: 100%; padding: 8px; box-sizing: border-box; }
+  button { margin-top: 16px; padding: 10px 16px; }
+</style>
+</head>
+<body>
+<h1>Chào mừng bạn</h1>
+<form>
+  <label>Email <input data-testid="email" name="email" type="email"></label>
+  <label>Mật khẩu <input data-testid="password" name="password" type="password"></label>
+  <button data-testid="btn-login">Đăng nhập</button>
+</form>
+<p id="msg" role="alert"></p>
+<script>
+document.querySelector('form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const body = JSON.stringify(Object.fromEntries(new FormData(event.target)));
+  const response = await fetch('/api/login', { method: 'POST', body });
+  if (response.ok) location.href = '/home';
+  else document.getElementById('msg').textContent = 'Sai email hoặc mật khẩu';
+});
+</script>
+</body>
+</html>
