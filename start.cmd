@@ -39,8 +39,8 @@ echo Tool cần Node.js phiên bản 22 trở lên, máy này chưa có hoặc �
 echo Node.js là phần mềm miễn phí, lấy từ nguồn chính thức của Windows (winget).
 echo.
 set "ANSWER="
-set /p "ANSWER=Cài Node.js bây giờ? (c: có, k: không) "
-if /i not "%ANSWER%"=="c" goto noNode
+set /p "ANSWER=Cài Node.js bây giờ? (y: có, n: không) "
+if /i not "%ANSWER%"=="y" goto noNode
 set "TRIED=1"
 where winget >nul 2>nul
 if errorlevel 1 goto noNode
