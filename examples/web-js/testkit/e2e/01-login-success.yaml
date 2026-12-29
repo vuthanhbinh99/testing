@@ -1,0 +1,13 @@
+name: Correct login opens the home page
+steps:
+  - open: /
+  # Cách đầy đủ: ghi nhiều cách tìm, tool thử lần lượt từ trái sang phải.
+  - fill: { testId: email, label: Email }
+    value: an@example.com
+  - fill: { testId: password, label: Mật khẩu }
+    value: demo123
+  - click: { testId: btn-login, role: button, name: Đăng nhập }
+  - expectUrl: /home
+  - expectText: Xin chào, An
+  # Trang này chỉ thấy được sau khi đăng nhập, nên kiểm tra giao diện ngay tại đây.
+  - checkUi: Home
